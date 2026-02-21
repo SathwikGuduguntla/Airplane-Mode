@@ -1,0 +1,90 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="flight-container">
+    <div class="flight-card shadow-sm">
+        <!-- Navigation -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="/home" class="text-muted small"><i class="fa fa-chevron-left"></i> Back</a>
+            <i class="fa fa-user-circle text-muted" style="font-size: 24px;"></i>
+        </div>
+
+        <!-- Flight ID Header -->
+        <h1 class="flight-title mb-4">{{ doc.name }}</h1>
+
+        <!-- Details Section -->
+        <div class="details-box">
+            <h5 class="font-weight-bold mb-3">Flight Details</h5>
+            <ul class="list-unstyled detail-list">
+                <li>
+                    <strong>Airline:</strong> 
+                    {{ frappe.db.get_value("Airplane", doc.airplane, "airline") or "Not Specified" }}
+                </li>
+                <li><strong>Route:</strong> {{ doc.source_airport_code }} → {{ doc.destination_airport_code }}</li>
+                <li><strong>Departure:</strong> {{ frappe.utils.format_datetime(doc.date_of_departure, "dd-MM-YYYY") }} | {{ doc.time_of_departure }}</li>
+                <li><strong>Duration:</strong> {{ doc.duration }}</li>
+            </ul>
+        </div>
+
+        <!-- Booking Section (Iframe) -->
+        <div id="booking-section" class="mt-5" style="display: none;">
+            <hr>
+            <h5 class="font-weight-bold mb-3">Complete Your Booking</h5>
+            <!-- Passing the flight name automatically to the form via URL argument -->
+            <iframe src="/book-flight-ticket/new?flight={{ doc.name }}" 
+                    style="border: 1px solid #eee; width: 100%; height: 500px; border-radius: 8px;">
+            </iframe>
+        </div>
+
+        <!-- Action Button to show Iframe -->
+        <div class="mt-5 text-center" id="action-btn-container">
+            <button onclick="showBookingForm()" class="btn btn-dark btn-lg px-5">Book Flight Now</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showBookingForm() {
+        document.getElementById('booking-section').style.display = 'block';
+        document.getElementById('action-btn-container').style.display = 'none';
+        // Smooth scroll to the form
+        window.scrollTo({
+            top: document.getElementById('booking-section').offsetTop,
+            behavior: 'smooth'
+        });
+    }
+</script>
+
+<style>
+    body, .flight-container {
+        background-color: #ffffff !important;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 50px 20px;
+    }
+    .flight-card {
+        background: #ffffff;
+        width: 100%;
+        max-width: 800px;
+        padding: 40px;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+    .flight-title { font-size: 2.2rem; font-weight: 800; color: #111; }
+    .detail-list li {
+        color: #444;
+        margin-bottom: 12px;
+        font-size: 1.1rem;
+    }
+    .btn-dark {
+        background-color: #000;
+        color: #fff;
+        border-radius: 6px;
+        transition: transform 0.2s;
+    }
+    .btn-dark:hover { transform: scale(1.02); background-color: #222; }
+</style>
+{% endblock %}

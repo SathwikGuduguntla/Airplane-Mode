@@ -1,0 +1,14 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="shop-detail">
+    <h1>{{ doc.shop_name }}</h1>
+    <p><strong>Shop Number:</strong> {{ doc.shop_number }}</p>
+    <p><strong>Area:</strong> {{ doc.area }} sq. ft.</p>
+    <p><strong>Status:</strong> {{ doc.status }}</p>
+    
+    {% if doc.status == "Available" %}
+        <a href="/shop-lead?shop={{ doc.name }}" class="btn btn-primary">Interested in this shop?</a>
+    {% endif %}
+</div>
+{% endblock %}
